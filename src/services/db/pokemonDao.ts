@@ -8,6 +8,7 @@ export type QueryParams = {
   offset: number;
 };
 
+/** Requirement: Offline-first - Cache detail records into local DB */
 export async function upsertPokemon(detail: PokemonDetails): Promise<void> {
   await withTransaction(async tx => {
     const imageUrl = detail.sprites?.front_default ?? null;

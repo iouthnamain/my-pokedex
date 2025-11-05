@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@redux/store';
 import { listFavorites, FavoriteListRow } from '@services/db/favoriteDao';
 
+/** Requirement: Favorites Screen - DB-only list with real-time updates */
 export function useFavoritesList() {
   const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters.favorites);
   const favoriteIdsSignature = useSelector((s: RootState) => Object.keys(s.favorites.ids).join(','));

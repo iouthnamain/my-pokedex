@@ -15,10 +15,12 @@ export default function FavoritesScreen() {
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters.favorites);
+  // Requirement: Favorites Screen - Real-time Updates via Redux favorites mirror
   const { items, loading } = useFavoritesList();
 
   return (
     <View style={{ flex: 1 }}>
+      {/* Requirement: Favorites Screen - Search + Category Filters */}
       <SearchBar
         placeholder="Search favorites"
         value={searchText}
@@ -33,10 +35,12 @@ export default function FavoritesScreen() {
           <ActivityIndicator />
         </View>
       ) : items.length === 0 ? (
+        // Requirement: Favorites Screen - Empty State
         <View style={{ padding: 16 }}>
           <Text>You have no favorites yet</Text>
         </View>
       ) : (
+        // Requirement: Favorites Screen - Data Display (LazyColumn) & DB-only Source
         <FlatList
           data={items}
           keyExtractor={item => String(item.id)}

@@ -15,6 +15,7 @@ function chunk<T>(arr: T[], size: number): T[][] {
 }
 
 export function syncListPage(limit: number, offset: number) {
+  /** Requirement: Offline-first - Background hydration of list and details */
   return async (dispatch: AppDispatch) => {
     try {
       dispatch(setSyncing(true));

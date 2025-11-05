@@ -1,5 +1,6 @@
 import { withTransaction, openDatabase } from './db';
 
+/** Requirement: Detail Screen - Favorite Button (toggle add) */
 export async function addFavorite(pokemonId: number): Promise<void> {
   await withTransaction(async tx => {
     await tx.executeSqlAsync(
@@ -9,12 +10,14 @@ export async function addFavorite(pokemonId: number): Promise<void> {
   });
 }
 
+/** Requirement: Detail Screen - Favorite Button (toggle remove) */
 export async function removeFavorite(pokemonId: number): Promise<void> {
   await withTransaction(async tx => {
     await tx.executeSqlAsync(`DELETE FROM favorite WHERE pokemon_id = ?`, [pokemonId]);
   });
 }
 
+/** Requirement: Detail/Favorites - Reflect favorite state from DB */
 export async function isFavorite(pokemonId: number): Promise<boolean> {
   const db = await openDatabase();
   const row = await db.getFirstAsync<{ pokemon_id: number }>(

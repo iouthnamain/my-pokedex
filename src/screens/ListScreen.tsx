@@ -24,6 +24,7 @@ export default function ListScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      {/* Requirement: List Screen - Search + Category Filters */}
       <SearchBar
         placeholder="Search Pokémon"
         value={searchText}
@@ -34,18 +35,22 @@ export default function ListScreen() {
         onToggle={id => dispatch(toggleTypeId({ scope: 'list', typeId: id }))}
       />
       {isLoading ? (
+        // Requirement: List Screen - Loading State
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator />
         </View>
       ) : initialError ? (
+        // Requirement: List Screen - Error State
         <View style={{ padding: 16 }}>
           <Text>{initialError}</Text>
         </View>
       ) : (
+        // Requirement: List Screen - Data Display (LazyColumn)
         <FlatList
           data={items}
           keyExtractor={item => String(item.id)}
           renderItem={({ item }) => (
+            // Requirement: List Screen - Navigation to Detail
             <PokemonListItem id={item.id} name={item.name} imageUrl={item.image_url} onPress={onPressItem} />
           )}
           onEndReachedThreshold={0.5}

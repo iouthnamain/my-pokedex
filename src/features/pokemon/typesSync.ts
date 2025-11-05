@@ -4,6 +4,7 @@ import { upsertTypes } from '@services/db/typeDao';
 import { setLastError } from '@redux/slices/uiSlice';
 
 export function syncTypes() {
+  /** Requirement: List/Favorites - Categories fetched automatically from data (types) */
   return async (dispatch: AppDispatch) => {
     try {
       const res = await listTypes();

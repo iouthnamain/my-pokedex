@@ -7,6 +7,7 @@ import { syncTypes } from './typesSync';
 
 const PAGE_SIZE = 50;
 
+/** Requirement: List Screen - Data sourced from DB with initial network hydration and error state */
 export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
   const dispatch = useDispatch();
   const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters[scope]);

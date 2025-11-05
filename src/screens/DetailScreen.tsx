@@ -12,6 +12,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
 export default function DetailScreen({ route }: Props) {
   const { pokemonId } = route.params;
+  // Requirement: Detail Screen - Navigation (receives unique ID argument)
   const { data, loading } = usePokemonDetails(pokemonId);
   const dispatch = useDispatch();
   const isFav = useSelector((s: RootState) => !!s.favorites.ids[pokemonId]);
@@ -58,6 +59,7 @@ export default function DetailScreen({ route }: Props) {
   return (
     <View style={{ flex: 1, padding: 16 }}>
       <View style={{ alignItems: 'center' }}>
+        {/* Requirement: Detail Screen - Data Display */}
         {imageUrl ? (
           <Image source={{ uri: imageUrl }} style={{ width: 160, height: 160 }} />
         ) : (
@@ -76,6 +78,7 @@ export default function DetailScreen({ route }: Props) {
       </View>
 
       <View style={{ marginTop: 24, alignItems: 'center' }}>
+        {/* Requirement: Detail Screen - Favorite Button (toggle & immediate state) */}
         <TouchableOpacity
           onPress={toggleFavorite}
           style={{
