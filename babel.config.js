@@ -8,6 +8,7 @@ module.exports = function (api) {
         {
           root: ['./'],
           alias: {
+            '@': './',
             '@app': './src/app',
             '@screens': './src/screens',
             '@components': './src/components',
