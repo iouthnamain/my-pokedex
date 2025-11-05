@@ -1,0 +1,34 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@redux/store';
+import { listFavorites, FavoriteListRow } from '@services/db/favoriteDao';
+
+export function useFavoritesList() {
+  const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters.favorites);
+  const favoriteIdsSignature = useSelector((s: RootState) => Object.keys(s.favorites.ids).join(','));
+  const [items, setItems] = useState<FavoriteListRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const filters = useMemo(() => ({ search: searchText, typeIds: selectedTypeIds }), [
+    searchText,
+    selectedTypeIds,
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      const rows = await listFavorites({ search: filters.search, typeIds: filters.typeIds });
+      if (!cancelled) setItems(rows);
+      if (!cancelled) setLoading(false);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [filters.search, JSON.stringify(filters.typeIds), favoriteIdsSignature]);
+
+  return { items, loading };
+}
+
+
