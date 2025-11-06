@@ -19,6 +19,7 @@ export function syncListPage(limit: number, offset: number) {
   return async (dispatch: AppDispatch) => {
     try {
       dispatch(setSyncing(true));
+      console.log(`[sync] list page start limit=${limit} offset=${offset}`);
       const page = await listPokemonPage(limit, offset);
       // Bound concurrency to avoid API strain
       const names = page.results.map(r => r.name);
@@ -26,8 +27,10 @@ export function syncListPage(limit: number, offset: number) {
       for (const b of batches) {
         await Promise.all(b.map(n => fetchAndUpsertDetail(n)));
       }
+      console.log(`[sync] list page done names=${names.length}`);
       dispatch(setLastError(null));
     } catch (e: any) {
+      console.warn('[sync] list page error', e?.message ?? e);
       dispatch(setLastError('Could not load data. Please check your connection.'));
     } finally {
       dispatch(setSyncing(false));

@@ -1,4 +1,4 @@
-import { api, NamedAPIResource } from './client';
+import { api, apiCallWithRetry, NamedAPIResource } from './client';
 
 export type PokemonListResponse = {
   count: number;
@@ -8,10 +8,12 @@ export type PokemonListResponse = {
 };
 
 export async function listPokemonPage(limit: number, offset: number) {
-  const { data } = await api.get<PokemonListResponse>(`/pokemon`, {
-    params: { limit, offset },
+  return apiCallWithRetry(async () => {
+    const { data } = await api.get<PokemonListResponse>(`/pokemon`, {
+      params: { limit, offset },
+    });
+    return data;
   });
-  return data;
 }
 
 export type PokemonType = {
@@ -30,8 +32,10 @@ export type PokemonDetails = {
 };
 
 export async function getPokemonByIdOrName(idOrName: number | string) {
-  const { data } = await api.get<PokemonDetails>(`/pokemon/${idOrName}`);
-  return data;
+  return apiCallWithRetry(async () => {
+    const { data } = await api.get<PokemonDetails>(`/pokemon/${idOrName}`);
+    return data;
+  });
 }
 
 export type TypeListResponse = {
@@ -42,8 +46,10 @@ export type TypeListResponse = {
 };
 
 export async function listTypes() {
-  const { data } = await api.get<TypeListResponse>(`/type`);
-  return data;
+  return apiCallWithRetry(async () => {
+    const { data } = await api.get<TypeListResponse>(`/type`);
+    return data;
+  });
 }
 
 

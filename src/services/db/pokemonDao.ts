@@ -13,15 +13,8 @@ export async function upsertPokemon(detail: PokemonDetails): Promise<void> {
   await withTransaction(async tx => {
     const imageUrl = detail.sprites?.front_default ?? null;
     await tx.executeSqlAsync(
-      `INSERT INTO pokemon (id, name, image_url, height, weight, base_experience, raw_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET
-         name=excluded.name,
-         image_url=excluded.image_url,
-         height=excluded.height,
-         weight=excluded.weight,
-         base_experience=excluded.base_experience,
-         raw_json=excluded.raw_json`,
+      `INSERT OR REPLACE INTO pokemon (id, name, image_url, height, weight, base_experience, raw_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         detail.id,
         detail.name,
@@ -40,8 +33,7 @@ export async function upsertPokemon(detail: PokemonDetails): Promise<void> {
       const parts = t.type.url.split('/').filter(Boolean);
       const typeId = Number(parts[parts.length - 1]);
       await tx.executeSqlAsync(
-        `INSERT INTO type (id, name) VALUES (?, ?)
-         ON CONFLICT(id) DO UPDATE SET name=excluded.name`,
+        `INSERT OR REPLACE INTO type (id, name) VALUES (?, ?)`,
         [typeId, typeName]
       );
       await tx.executeSqlAsync(

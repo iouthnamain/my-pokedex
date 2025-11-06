@@ -6,7 +6,7 @@ export async function upsertTypes(types: TypeRow[]): Promise<void> {
   await withTransaction(async tx => {
     for (const t of types) {
       await tx.executeSqlAsync(
-        `INSERT INTO type (id, name) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET name=excluded.name`,
+        `INSERT OR REPLACE INTO type (id, name) VALUES (?, ?)`,
         [t.id, t.name]
       );
     }

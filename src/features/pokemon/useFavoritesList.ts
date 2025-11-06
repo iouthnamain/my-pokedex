@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '@redux/store';
+import { useAppSelector } from '@redux/store';
 import { listFavorites, FavoriteListRow } from '@services/db/favoriteDao';
+import { arraySignature } from '@utils/arrayUtils';
 
 /** Requirement: Favorites Screen - DB-only list with real-time updates */
 export function useFavoritesList() {
-  const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters.favorites);
-  const favoriteIdsSignature = useSelector((s: RootState) => Object.keys(s.favorites.ids).join(','));
+  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters.favorites);
+  const favoriteIdsSignature = useAppSelector(s => Object.keys(s.favorites.ids).join(','));
   const [items, setItems] = useState<FavoriteListRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -14,6 +14,8 @@ export function useFavoritesList() {
     searchText,
     selectedTypeIds,
   ]);
+
+  const typeIdsSignature = useMemo(() => arraySignature(selectedTypeIds), [selectedTypeIds]);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +29,7 @@ export function useFavoritesList() {
     return () => {
       cancelled = true;
     };
-  }, [filters.search, JSON.stringify(filters.typeIds), favoriteIdsSignature]);
+  }, [filters.search, typeIdsSignature, favoriteIdsSignature]);
 
   return { items, loading };
 }

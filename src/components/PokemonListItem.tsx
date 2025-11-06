@@ -1,27 +1,49 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, View, StyleSheet } from 'react-native';
+import Card from './Card';
+import TypeChip from './TypeChip';
+import { theme } from '@utils/theme';
 
 type Props = {
   id: number;
   name: string;
   imageUrl?: string | null;
   onPress: (id: number) => void;
+  types?: string[]; // optional; not all lists provide this
 };
 
-export default function PokemonListItem({ id, name, imageUrl, onPress }: Props) {
+function PokemonListItem({ id, name, imageUrl, onPress, types }: Props) {
   return (
-    <TouchableOpacity onPress={() => onPress(id)} style={{ flexDirection: 'row', padding: 12, alignItems: 'center' }}>
+    <Card onPress={() => onPress(id)} style={styles.row}>
       {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={{ width: 56, height: 56, marginRight: 12 }} />
+        <Image source={{ uri: imageUrl }} style={styles.image} />
       ) : (
-        <View style={{ width: 56, height: 56, marginRight: 12, backgroundColor: '#eee' }} />
+        <View style={[styles.image, styles.imagePlaceholder]} />
       )}
-      <View>
-        <Text style={{ fontSize: 16, fontWeight: '600', textTransform: 'capitalize' }}>{name}</Text>
-        <Text style={{ color: '#666' }}>#{id}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.title}>{name}</Text>
+        <Text style={styles.subtitle}>#{id}</Text>
+        {types && types.length > 0 ? (
+          <View style={styles.typeRow}>
+            {types.map(t => (
+              <TypeChip key={t} type={t} />
+            ))}
+          </View>
+        ) : null}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
+
+export default React.memo(PokemonListItem);
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing(3) },
+  image: { width: 56, height: 56, borderRadius: theme.radius.sm, backgroundColor: theme.colors.muted },
+  imagePlaceholder: { opacity: 0.6 },
+  title: { fontSize: 16, fontWeight: '700', textTransform: 'capitalize', color: theme.colors.text },
+  subtitle: { color: theme.colors.subtext, marginTop: 2 },
+  typeRow: { flexDirection: 'row', marginTop: theme.spacing(1) }
+});
 
 

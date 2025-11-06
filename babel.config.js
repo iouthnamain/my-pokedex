@@ -15,7 +15,8 @@ module.exports = function (api) {
             '@redux': './src/redux',
             '@services': './src/services',
             '@domain': './src/domain',
-            '@features': './src/features'
+            '@features': './src/features',
+            '@utils': './src/utils'
           }
         }
       ]

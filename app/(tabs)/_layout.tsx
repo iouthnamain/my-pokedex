@@ -2,9 +2,9 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
+import { Text } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { theme } from '@utils/theme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -12,7 +12,10 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.subtext,
+        tabBarStyle: { height: 64, backgroundColor: theme.colors.bg, borderTopColor: theme.colors.border },
+        tabBarLabelStyle: { fontSize: 13, fontWeight: '600', paddingBottom: 6 },
         headerShown: false,
         tabBarButton: HapticTab,
       }}>
@@ -20,21 +23,16 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Pokédex',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="list.bullet" color={color} />,
+          tabBarIcon: ({ color }) => (<Text style={{ color, fontSize: 18 }}>🗂️</Text>),
+          tabBarLabel: 'Pokédex'
         }}
       />
       <Tabs.Screen
         name="favorites"
         options={{
           title: 'Favorites',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="heart.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarIcon: ({ color }) => (<Text style={{ color, fontSize: 18 }}>⭐</Text>),
+          tabBarLabel: 'Favorites'
         }}
       />
     </Tabs>

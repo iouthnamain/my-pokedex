@@ -1,7 +1,7 @@
+import { useAppDispatch, useAppSelector } from '@redux/store';
+import { PokemonRow, queryPaged } from '@services/db/pokemonDao';
+import { arraySignature } from '@utils/arrayUtils';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@redux/store';
-import { queryPaged, PokemonRow } from '@services/db/pokemonDao';
 import { syncListPage } from './sync';
 import { syncTypes } from './typesSync';
 
@@ -9,8 +9,8 @@ const PAGE_SIZE = 50;
 
 /** Requirement: List Screen - Data sourced from DB with initial network hydration and error state */
 export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
-  const dispatch = useDispatch();
-  const { searchText, selectedTypeIds } = useSelector((s: RootState) => s.filters[scope]);
+  const dispatch = useAppDispatch();
+  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters[scope]);
   const [items, setItems] = useState<PokemonRow[]>([]);
   const [offset, setOffset] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +19,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
 
   useEffect(() => {
     // on mount, ensure types are synced
-    dispatch<any>(syncTypes());
+    dispatch(syncTypes());
   }, [dispatch]);
 
   const filters = useMemo(() => ({ search: searchText, typeIds: selectedTypeIds }), [
@@ -27,10 +27,12 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
     selectedTypeIds,
   ]);
 
+  const typeIdsSignature = useMemo(() => arraySignature(selectedTypeIds), [selectedTypeIds]);
+
   useEffect(() => {
     // Reset when filters change
     setOffset(0);
-  }, [filters.search, JSON.stringify(filters.typeIds)]);
+  }, [filters.search, typeIdsSignature]);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +45,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
           limit: PAGE_SIZE,
           offset: 0,
         });
+        console.log('[list] initial query rows', rows.length);
         if (!cancelled) {
           setItems(rows);
           setOffset(rows.length);
@@ -50,13 +53,14 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
         }
         if (rows.length === 0) {
           // kick network sync of first page to hydrate DB
-          await dispatch<any>(syncListPage(PAGE_SIZE, 0));
+          await dispatch(syncListPage(PAGE_SIZE, 0));
           const after = await queryPaged({
             search: filters.search,
             typeIds: filters.typeIds,
             limit: PAGE_SIZE,
             offset: 0,
           });
+          console.log('[list] after sync query rows', after.length);
           if (!cancelled) {
             setItems(after);
             setOffset(after.length);
@@ -72,7 +76,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
     return () => {
       cancelled = true;
     };
-  }, [filters.search, JSON.stringify(filters.typeIds), dispatch]);
+  }, [filters.search, typeIdsSignature, dispatch]);
 
   const fetchNext = async () => {
     if (isFetchingNext.current) return;
@@ -86,17 +90,27 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
       });
       if (rows.length < PAGE_SIZE && filters.search === '' && (filters.typeIds?.length ?? 0) === 0) {
         // likely need to sync next page
-        await dispatch<any>(syncListPage(PAGE_SIZE, offset));
+        await dispatch(syncListPage(PAGE_SIZE, offset));
         const after = await queryPaged({
           search: filters.search,
           typeIds: filters.typeIds,
           limit: PAGE_SIZE,
           offset,
         });
-        setItems(prev => [...prev, ...after]);
+        setItems(prev => {
+          const byId = new Map<number, PokemonRow>();
+          for (const r of prev) byId.set(r.id, r);
+          for (const r of after) byId.set(r.id, r);
+          return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+        });
         setOffset(prev => prev + after.length);
       } else {
-        setItems(prev => [...prev, ...rows]);
+        setItems(prev => {
+          const byId = new Map<number, PokemonRow>();
+          for (const r of prev) byId.set(r.id, r);
+          for (const r of rows) byId.set(r.id, r);
+          return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+        });
         setOffset(prev => prev + rows.length);
       }
     } finally {
@@ -104,7 +118,51 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
     }
   };
 
-  return { items, isLoading, initialError, fetchNext };
+  // Fetch all pages into memory (only when no filters are applied)
+  const fetchAll = async () => {
+    if (filters.search !== '' || (filters.typeIds?.length ?? 0) > 0) return;
+    // Prevent concurrent runs
+    if (isFetchingNext.current) return;
+    isFetchingNext.current = true;
+    try {
+      let localOffset = 0;
+      let accumulating: PokemonRow[] = [];
+      // Initial page may already be in state; start from 0 for simplicity
+      for (;;) {
+        let rows = await queryPaged({
+          search: '',
+          typeIds: [],
+          limit: PAGE_SIZE,
+          offset: localOffset,
+        });
+
+        if (rows.length === 0) {
+          // attempt to hydrate next page from network, then re-query
+          await dispatch(syncListPage(PAGE_SIZE, localOffset));
+          rows = await queryPaged({ search: '', typeIds: [], limit: PAGE_SIZE, offset: localOffset });
+          if (rows.length === 0) break;
+        }
+
+        accumulating = accumulating.concat(rows);
+        localOffset += rows.length;
+
+        // If fewer than a page returned after hydration, we reached the end
+        if (rows.length < PAGE_SIZE) break;
+      }
+
+      // De-duplicate just in case
+      const byId = new Map<number, PokemonRow>();
+      for (const r of accumulating) byId.set(r.id, r);
+      setItems(Array.from(byId.values()).sort((a, b) => a.id - b.id));
+      setOffset(accumulating.length);
+      setInitialError(null);
+      setIsLoading(false);
+    } finally {
+      isFetchingNext.current = false;
+    }
+  };
+
+  return { items, isLoading, initialError, fetchNext, fetchAll };
 }
 
 

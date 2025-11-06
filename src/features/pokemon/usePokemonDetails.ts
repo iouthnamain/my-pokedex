@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { getPokemonById , upsertPokemon } from '@services/db/pokemonDao';
-import { getPokemonByIdOrName } from '@services/api/pokemon';
+import { getPokemonByIdOrName, type PokemonDetails } from '@services/api/pokemon';
 
 
 export function usePokemonDetails(pokemonId: number) {
-  const [data, setData] = useState<null | any>(null);
+  const [data, setData] = useState<PokemonDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,13 +20,21 @@ export function usePokemonDetails(pokemonId: number) {
           const fresh = await getPokemonByIdOrName(pokemonId);
           await upsertPokemon(fresh);
           if (!cancelled) setData(fresh);
-        } catch {}
+        } catch (error) {
+          console.error('Failed to refresh Pokemon details:', error);
+          // Keep existing data on refresh failure
+        }
       } else {
         try {
           const fresh = await getPokemonByIdOrName(pokemonId);
           await upsertPokemon(fresh);
           if (!cancelled) setData(fresh);
-        } catch {}
+        } catch (error) {
+          console.error('Failed to load Pokemon details:', error);
+          if (!cancelled) {
+            throw error; // Re-throw if no cached data available
+          }
+        }
       }
       if (!cancelled) setLoading(false);
     }
