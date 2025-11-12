@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { getPokemonById , upsertPokemon } from '@services/db/pokemonDao';
 import { getPokemonByIdOrName } from '@services/api/pokemon';
+import { getPokemonById, upsertPokemon } from '@services/db/pokemonDao';
+import { useEffect, useState } from 'react';
 
 
 export function usePokemonDetails(pokemonId: number) {
