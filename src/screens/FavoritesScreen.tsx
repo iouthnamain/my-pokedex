@@ -4,18 +4,17 @@ import PokemonListItem from '@components/PokemonListItem';
 import SearchBar from '@components/SearchBar';
 import TypeChips from '@components/TypeChips';
 import { useFavoritesList } from '@features/pokemon/useFavoritesList';
-import { setSearchText, toggleTypeId } from '@redux/slices/filtersSlice';
-import { useAppDispatch, useAppSelector } from '@redux/store';
+import { useFilters } from '@context/FiltersContext';
 import { theme } from '@utils/theme';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 export default function FavoritesScreen() {
-  const dispatch = useAppDispatch();
   const router = useRouter();
-  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters.favorites);
-  // Requirement: Favorites Screen - Real-time Updates via Redux favorites mirror
+  const { filters, setSearchText, toggleTypeId } = useFilters();
+  const { searchText, selectedTypeIds } = filters.favorites;
+  // Requirement: Favorites Screen - Real-time Updates via Context favorites mirror
   const { items, loading } = useFavoritesList();
 
   return (
@@ -42,11 +41,11 @@ export default function FavoritesScreen() {
               <SearchBar
                 placeholder="Search favorites"
                 value={searchText}
-                onChange={t => dispatch(setSearchText({ scope: 'favorites', searchText: t }))}
+                onChange={t => setSearchText('favorites', t)}
               />
               <TypeChips
                 selectedTypeIds={selectedTypeIds}
-                onToggle={id => dispatch(toggleTypeId({ scope: 'favorites', typeId: id }))}
+                onToggle={id => toggleTypeId('favorites', id)}
               />
             </View>
           }

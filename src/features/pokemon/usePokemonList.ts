@@ -1,4 +1,5 @@
-import { useAppDispatch, useAppSelector } from '@redux/store';
+import { useFilters } from '@context/FiltersContext';
+import { useUI } from '@context/UIContext';
 import { PokemonRow, queryPaged } from '@services/db/pokemonDao';
 import { arraySignature } from '@utils/arrayUtils';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,8 +10,9 @@ const PAGE_SIZE = 50;
 
 /** Requirement: List Screen - Data sourced from DB with initial network hydration and error state */
 export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
-  const dispatch = useAppDispatch();
-  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters[scope]);
+  const { filters: filtersContext } = useFilters();
+  const { searchText, selectedTypeIds } = filtersContext[scope];
+  const { setLoading, setLastError } = useUI();
   const [items, setItems] = useState<PokemonRow[]>([]);
   const [offset, setOffset] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,8 +21,8 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
 
   useEffect(() => {
     // on mount, ensure types are synced
-    dispatch(syncTypes());
-  }, [dispatch]);
+    syncTypes({ setLastError });
+  }, [setLastError]);
 
   const filters = useMemo(() => ({ search: searchText, typeIds: selectedTypeIds }), [
     searchText,
@@ -53,7 +55,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
         }
         if (rows.length === 0) {
           // kick network sync of first page to hydrate DB
-          await dispatch(syncListPage(PAGE_SIZE, 0));
+          await syncListPage(PAGE_SIZE, 0, { setLoading, setLastError });
           const after = await queryPaged({
             search: filters.search,
             typeIds: filters.typeIds,
@@ -76,7 +78,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
     return () => {
       cancelled = true;
     };
-  }, [filters.search, typeIdsSignature, dispatch]);
+  }, [filters.search, typeIdsSignature, setLoading, setLastError]);
 
   const fetchNext = async () => {
     if (isFetchingNext.current) return;
@@ -90,7 +92,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
       });
       if (rows.length < PAGE_SIZE && filters.search === '' && (filters.typeIds?.length ?? 0) === 0) {
         // likely need to sync next page
-        await dispatch(syncListPage(PAGE_SIZE, offset));
+        await syncListPage(PAGE_SIZE, offset, { setLoading, setLastError });
         const after = await queryPaged({
           search: filters.search,
           typeIds: filters.typeIds,
@@ -138,7 +140,7 @@ export function usePokemonList(scope: 'list' | 'favorites' = 'list') {
 
         if (rows.length === 0) {
           // attempt to hydrate next page from network, then re-query
-          await dispatch(syncListPage(PAGE_SIZE, localOffset));
+          await syncListPage(PAGE_SIZE, localOffset, { setLoading, setLastError });
           rows = await queryPaged({ search: '', typeIds: [], limit: PAGE_SIZE, offset: localOffset });
           if (rows.length === 0) break;
         }

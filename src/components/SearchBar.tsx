@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { TextInput, View, Text, Pressable, StyleSheet } from 'react-native';
 import { theme } from '@utils/theme';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type Props = {
   placeholder?: string;
@@ -9,47 +9,55 @@ type Props = {
   debounceMs?: number;
 };
 
-const DEFAULT_DEBOUNCE_MS = 300;
-
-export default function SearchBar({ placeholder, value, onChange, debounceMs = DEFAULT_DEBOUNCE_MS }: Props) {
+export default function SearchBar({ placeholder, value, onChange }: Props) {
   const [text, setText] = useState(value);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // const isTypingRef = useRef(false);
+  // const prevValueRef = useRef(value);
   
-  useEffect(() => setText(value), [value]);
+  // Sync value prop when it changes externally (e.g., clear button or parent reset)
+  // But don't sync while user is actively typing
+  // useEffect(() => {
+  //   if (prevValueRef.current !== value && !isTypingRef.current) {
+  //     setText(value);
+  //     prevValueRef.current = value;
+  //   }
+  // }, [value]);
   
-  useEffect(() => {
-    // Cleanup timer on unmount
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, []);
+  // const handleChangeText = (newText: string) => {
+  //   isTypingRef.current = true;
+  //   setText(newText);
+  //   // Reset typing flag after a short delay to allow external updates
+  //   setTimeout(() => {
+  //     isTypingRef.current = false;
+  //   }, 100);
+  // };
+  
+  const handleSubmit = () => {
+    // isTypingRef.current = false;
+    onChange(text);
+  };
   
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
-        <Text style={styles.icon} accessibilityElementsHidden>
-          🔎
-        </Text>
+        
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={theme.colors.subtext}
           value={text}
-          onChangeText={t => {
-            setText(t);
-            if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-            debounceTimerRef.current = setTimeout(() => onChange(t), debounceMs);
-          }}
+          // onChangeText={handleChangeText}
+          onSubmitEditing={handleSubmit}
+          blurOnSubmit={false}
           style={styles.input}
           accessibilityLabel={placeholder || 'Search'}
           returnKeyType="search"
+          autoCorrect={false}
+          autoCapitalize="none"
         />
         {text?.length ? (
           <Pressable
             onPress={() => {
               setText('');
-              if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
               onChange('');
             }}
             accessibilityRole="button"

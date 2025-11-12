@@ -12,7 +12,7 @@ module.exports = function (api) {
             '@app': './src/app',
             '@screens': './src/screens',
             '@components': './src/components',
-            '@redux': './src/redux',
+            '@context': './src/context',
             '@services': './src/services',
             '@domain': './src/domain',
             '@features': './src/features',

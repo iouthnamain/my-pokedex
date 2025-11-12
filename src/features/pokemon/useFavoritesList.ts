@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAppSelector } from '@redux/store';
+import { useFilters } from '@context/FiltersContext';
+import { useFavorites } from '@context/FavoritesContext';
 import { listFavorites, FavoriteListRow } from '@services/db/favoriteDao';
 import { arraySignature } from '@utils/arrayUtils';
 
 /** Requirement: Favorites Screen - DB-only list with real-time updates */
 export function useFavoritesList() {
-  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters.favorites);
-  const favoriteIdsSignature = useAppSelector(s => Object.keys(s.favorites.ids).join(','));
+  const { filters: filtersContext } = useFilters();
+  const { searchText, selectedTypeIds } = filtersContext.favorites;
+  const { favoriteIds } = useFavorites();
+  const favoriteIdsSignature = Object.keys(favoriteIds).join(',');
   const [items, setItems] = useState<FavoriteListRow[]>([]);
   const [loading, setLoading] = useState(true);
 

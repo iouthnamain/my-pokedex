@@ -1,5 +1,6 @@
-import { withTransaction, openDatabase } from './db';
 import type { PokemonDetails } from '@services/api/pokemon';
+import { extractIdFromUrl } from '@utils/urlUtils';
+import { openDatabase, withTransaction } from './db';
 
 export type QueryParams = {
   search?: string;
@@ -28,13 +29,12 @@ export async function upsertPokemon(detail: PokemonDetails): Promise<void> {
 
     // Upsert types and join table
     for (const t of detail.types) {
-      const typeName = t.type.name;
-      // type id from URL (last segment)
-      const parts = t.type.url.split('/').filter(Boolean);
-      const typeId = Number(parts[parts.length - 1]);
+      const typeId = extractIdFromUrl(t.type.url);
+      if (!typeId) continue;
+      
       await tx.executeSqlAsync(
         `INSERT OR REPLACE INTO type (id, name) VALUES (?, ?)`,
-        [typeId, typeName]
+        [typeId, t.type.name]
       );
       await tx.executeSqlAsync(
         `INSERT OR IGNORE INTO pokemon_type (pokemon_id, type_id) VALUES (?, ?)`,

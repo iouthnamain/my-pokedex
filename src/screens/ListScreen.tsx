@@ -3,20 +3,20 @@ import { ErrorBoundary } from '@components/ErrorBoundary';
 import PokemonListItem from '@components/PokemonListItem';
 import SearchBar from '@components/SearchBar';
 import TypeChips from '@components/TypeChips';
+import { useFilters } from '@context/FiltersContext';
+import { useUI } from '@context/UIContext';
 import { usePokemonList } from '@features/pokemon/usePokemonList';
-import { setSearchText, toggleTypeId } from '@redux/slices/filtersSlice';
-import { useAppDispatch, useAppSelector } from '@redux/store';
 import { theme } from '@utils/theme';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 export default function ListScreen() {
-  const dispatch = useAppDispatch();
   const router = useRouter();
-  const { searchText, selectedTypeIds } = useAppSelector(s => s.filters.list);
+  const { filters, setSearchText, toggleTypeId } = useFilters();
+  const { searchText, selectedTypeIds } = filters.list;
   const { items, isLoading, initialError, fetchNext, fetchAll } = usePokemonList('list');
-  const isSyncing = useAppSelector(s => s.ui.isSyncing);
+  const { isLoading: isBackgroundLoading } = useUI();
   // Load entire Pokédex on mount
   useEffect(() => {
     fetchAll();
@@ -53,11 +53,11 @@ export default function ListScreen() {
               <SearchBar
                 placeholder="Search Pokémon"
                 value={searchText}
-                onChange={t => dispatch(setSearchText({ scope: 'list', searchText: t }))}
+                onChange={t => setSearchText('list', t)}
               />
               <TypeChips
                 selectedTypeIds={selectedTypeIds}
-                onToggle={id => dispatch(toggleTypeId({ scope: 'list', typeId: id }))}
+                onToggle={id => toggleTypeId('list', id)}
               />
             </View>
           }
@@ -69,9 +69,9 @@ export default function ListScreen() {
           initialNumToRender={12}
         />
       )}
-      {isSyncing && (
+      {isBackgroundLoading && (
         <View style={styles.sync}>
-          <Text style={{ color: '#fff' }}>Syncing…</Text>
+          <Text style={{ color: '#fff' }}>Loading…</Text>
         </View>
       )}
     </View>

@@ -1,5 +1,9 @@
 import { Platform } from 'react-native';
 
+/**
+ * Theme type definition for the app's design system.
+ * Provides a consistent set of colors, spacing, border radius, shadows, and typography.
+ */
 export type Theme = {
   colors: {
     bg: string;
@@ -30,6 +34,11 @@ export type Theme = {
   };
 };
 
+/**
+ * Default theme configuration for the app.
+ * Uses a light color scheme with consistent spacing (4px base unit) and typography scales.
+ * Shadow styles are platform-aware (iOS vs Android).
+ */
 export const theme: Theme = {
   colors: {
     bg: '#FFFFFF',
@@ -60,6 +69,11 @@ export const theme: Theme = {
   }
 };
 
+/**
+ * Color map for Pokemon types.
+ * Maps lowercase type names to their canonical hex color values.
+ * Used by TypeChip component to display type-specific colors.
+ */
 export const typeColorMap: Record<string, string> = {
   normal: '#A8A77A',
   fire: '#EE8130',
@@ -80,5 +94,3 @@ export const typeColorMap: Record<string, string> = {
   steel: '#B7B7CE',
   fairy: '#D685AD'
 };
-
-

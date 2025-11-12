@@ -2,8 +2,7 @@ import Card from '@components/Card';
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import TypeChip from '@components/TypeChip';
 import { usePokemonDetails } from '@features/pokemon/usePokemonDetails';
-import { addFavoriteId, removeFavoriteId } from '@redux/slices/favoritesSlice';
-import { useAppDispatch, useAppSelector } from '@redux/store';
+import { useFavorites } from '@context/FavoritesContext';
 import { addFavorite, isFavorite, removeFavorite } from '@services/db/favoriteDao';
 import { theme } from '@utils/theme';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -16,8 +15,8 @@ type Props = {
 export default function DetailScreen({ pokemonId }: Props) {
   // Requirement: Detail Screen - Navigation (receives unique ID argument)
   const { data, loading } = usePokemonDetails(pokemonId);
-  const dispatch = useAppDispatch();
-  const isFav = useAppSelector(s => !!s.favorites.ids[pokemonId]);
+  const { favoriteIds, addFavoriteId, removeFavoriteId } = useFavorites();
+  const isFav = !!favoriteIds[pokemonId];
   const [localFav, setLocalFav] = useState<boolean>(isFav);
 
   useEffect(() => {
@@ -30,22 +29,22 @@ export default function DetailScreen({ pokemonId }: Props) {
       if (!isFav) {
         const dbVal = await isFavorite(pokemonId);
         if (dbVal) {
-          dispatch(addFavoriteId(pokemonId));
+          addFavoriteId(pokemonId);
         }
       }
     })();
-  }, [pokemonId, isFav, dispatch]);
+  }, [pokemonId, isFav, addFavoriteId]);
 
   const toggleFavorite = useCallback(async () => {
     setLocalFav(prev => !prev);
     if (!localFav) {
       await addFavorite(pokemonId);
-      dispatch(addFavoriteId(pokemonId));
+      addFavoriteId(pokemonId);
     } else {
       await removeFavorite(pokemonId);
-      dispatch(removeFavoriteId(pokemonId));
+      removeFavoriteId(pokemonId);
     }
-  }, [localFav, pokemonId, dispatch]);
+  }, [localFav, pokemonId, addFavoriteId, removeFavoriteId]);
 
   if (loading || !data) {
     return (
